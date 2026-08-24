@@ -2,11 +2,13 @@ import { test as base } from "@playwright/test";
 import { BasePage } from "../pages/BasePage";
 import { SearchPage } from "../pages/SearchAndExplore/SearchPage";
 import { RoomListPage } from "../pages/SearchAndExplore/RoomListPage";
+import { RoomInformationPage } from "../pages/RoomInformation/index.ts";
 
 type PageFixtures = {
   basePage: BasePage;
   searchPage: SearchPage;
   roomListPage: RoomListPage;
+  roomInformationPage: RoomInformationPage;
 };
 
 export const test = base.extend<PageFixtures>({
@@ -27,6 +29,12 @@ export const test = base.extend<PageFixtures>({
 
     await use(roomListPage);
   },
+  
+  roomInformationPage: async ({ page }, use) => {
+    const roomInformationPage = new RoomInformationPage(page);
+
+    await use(roomInformationPage);
+  }
 });
 
 // ============================================================
