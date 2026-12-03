@@ -2,50 +2,43 @@ import { test as base } from "@playwright/test";
 import { BasePage } from "../pages/BasePage";
 import { SearchPage } from "../pages/SearchAndExplore/SearchPage";
 import { RoomListPage } from "../pages/SearchAndExplore/RoomListPage";
+import { LoginPage } from "../pages/Authentication/LoginPage";
+import { RegisterPage } from "../pages/Authentication/RegisterPage";
+import { RoomDetailPage } from "../pages/RoomInformation/RoomDetailPage";
 
 type PageFixtures = {
   basePage: BasePage;
   searchPage: SearchPage;
   roomListPage: RoomListPage;
+  loginPage: LoginPage;
+  registerPage: RegisterPage;
+  roomDetailPage: RoomDetailPage;
 };
 
 export const test = base.extend<PageFixtures>({
   basePage: async ({ page }, use) => {
-    const basePage = new BasePage(page);
-
-    await use(basePage);
+    await use(new BasePage(page));
   },
 
   searchPage: async ({ page }, use) => {
-    const searchPage = new SearchPage(page);
-
-    await use(searchPage);
+    await use(new SearchPage(page));
   },
 
   roomListPage: async ({ page }, use) => {
-    const roomListPage = new RoomListPage(page);
-
-    await use(roomListPage);
+    await use(new RoomListPage(page));
   },
-});
 
-// ============================================================
-// TỰ ĐỘNG CHỤP SCREENSHOT KHI TEST THỰC SỰ FAIL
-// Bao gồm cả test.fail()
-// ============================================================
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
 
-test.afterEach(async ({ page }, testInfo) => {
-  if (testInfo.status === "failed") {
-    const screenshot = await page.screenshot({
-      path: testInfo.outputPath("failure-screenshot.png"),
-      fullPage: true,
-    });
+  registerPage: async ({ page }, use) => {
+    await use(new RegisterPage(page));
+  },
 
-    await testInfo.attach("failure-screenshot", {
-      body: screenshot,
-      contentType: "image/png",
-    });
-  }
+  roomDetailPage: async ({ page }, use) => {
+    await use(new RoomDetailPage(page));
+  },
 });
 
 export { expect } from "@playwright/test";

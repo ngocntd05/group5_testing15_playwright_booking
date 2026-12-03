@@ -26,12 +26,16 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+    baseURL: 'https://demo5.cybersoft.edu.vn',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
-    screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    /* Lưu trace khi test fail (retries: 0 lúc chạy local nên 'on-first-retry' sẽ không bao giờ chạy) */
+    trace: 'retain-on-failure',
+
+    /* Chụp ảnh màn hình khi test fail */
+    screenshot: 'only-on-failure',
+
+    /* Quay video, chỉ giữ lại nếu test fail */
+    video: 'retain-on-failure',
   },
 
   /* Configure projects for major browsers */

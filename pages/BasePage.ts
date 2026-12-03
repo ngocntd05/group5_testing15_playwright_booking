@@ -25,4 +25,39 @@ export class BasePage {
   ) {
     await locator.click({ timeout: timeOut });
   }
+
+  async getText(
+    locator: Locator,
+    timeOut: number = TimeOutConstants.TIME_OUT_DEFAULT,
+  ): Promise<string> {
+    await locator.waitFor({ state: "visible", timeout: timeOut });
+    // Element có thể visible trước khi data async (fetch API) kịp bind text vào - poll tới khi có nội dung
+    const deadline = Date.now() + timeOut;
+    let text = (await locator.textContent())?.trim() ?? "";
+    while (text === "" && Date.now() < deadline) {
+      await this.page.waitForTimeout(200);
+      text = (await locator.textContent())?.trim() ?? "";
+    }
+    return text;
+  }
+
+  async isVisible(
+    locator: Locator,
+    timeOut: number = TimeOutConstants.TIME_OUT_DEFAULT,
+  ): Promise<boolean> {
+    try {
+      await locator.waitFor({ state: "visible", timeout: timeOut });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async goto(path: string) {
+    await this.page.goto(path);
+    // SPA fetch dữ liệu bất đồng bộ sau khi mount - chờ network rảnh để tránh đọc UI khi data chưa kịp bind
+    await this.page
+      .waitForLoadState("networkidle", { timeout: TimeOutConstants.TIME_OUT_DEFAULT })
+      .catch(() => {});
+  }
 }

@@ -163,7 +163,9 @@ export class RoomListPage extends BasePage {
 
  
   async clickRoomCard(index: number = 0) {
-    await this.roomCards.nth(index).click();
+    await this.click(this.roomCards.nth(index));
+    // Điều hướng SPA (không reload trang) - chờ network rảnh để data phòng kịp bind trước khi đọc UI
+    await this.page.waitForLoadState("networkidle").catch(() => {});
   }
 
  
@@ -252,5 +254,32 @@ async reloadPage() {
     return this.page.getByText("Tiện nghi", {
       exact: true,
     });
+  }
+
+  // =========================================================
+  // ĐIỀU HƯỚNG (Room Information)
+  // =========================================================
+
+  private locationLink = (location: string) =>
+    this.page.locator(`a[href="/rooms/${location}"]`).first();
+
+  async gotoHome() {
+    await this.goto("/");
+  }
+
+  async gotoLocation(location: string) {
+    await this.goto(`/rooms/${location}`);
+  }
+
+  async clickLocationFromHome(location: string) {
+    await this.click(this.locationLink(location));
+  }
+
+  async getRoomCardTitle(index: number = 0): Promise<string> {
+    return this.getText(this.roomCards.nth(index));
+  }
+
+  async getRoomCardHref(index: number = 0): Promise<string | null> {
+    return this.roomCards.nth(index).getAttribute("href");
   }
 }
